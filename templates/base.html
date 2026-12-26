@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1628">
+  <meta name="description" content="Secure college fee administration portal for Bherulal Patidar Government PG College, Mhow.">
+  <title>{% block title %}Dashboard{% endblock %} · BPGC Fee Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% if current_user.is_authenticated %}app-body{% else %}auth-body{% endif %}">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div class="ambient ambient-three"></div>
+  <div class="background-grid"></div>
+  {% from "_icons.html" import icon %}
+  {% if current_user.is_authenticated %}
+  <div class="app-shell">
+    <div class="sidebar-scrim" id="sidebarScrim"></div>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand-lockup" href="{{ url_for('dashboard') }}">
+        <div class="brand-mark"><span>B</span><i></i></div>
+        <div class="brand-copy"><strong>BPGC <span>FEE</span></strong><small>COLLEGE ADMINISTRATION</small></div>
+      </a>
+      <div class="sidebar-college">
+        <span class="college-monogram">BPGC</span>
+        <div><strong>Bherulal Patidar</strong><small>Govt. P. G. College · Mhow</small></div>
+      </div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">{{ icon('grid') }}<span>Overview</span></a>
+        <a href="{{ url_for('students') }}" class="nav-link {% if request.endpoint in ['students','student_new','student_edit','student_detail','student_enroll','import_students'] %}active{% endif %}">{{ icon('users') }}<span>Students</span><span class="nav-tag">01</span></a>
+        <a href="{{ url_for('fees') }}" class="nav-link {% if request.endpoint == 'fees' %}active{% endif %}">{{ icon('wallet') }}<span>Fee structure</span></a>
+        <a href="{{ url_for('dues') }}" class="nav-link {% if request.endpoint in ['dues','export_dues'] %}active{% endif %}">{{ icon('alert') }}<span>Fee dues</span></a>
+        <a href="{{ url_for('payments') }}" class="nav-link {% if request.endpoint in ['payments','receipt','record_payment'] %}active{% endif %}">{{ icon('receipt') }}<span>Payments & receipts</span></a>
+      </nav>
+      <div class="nav-label nav-label-spaced">PREFERENCES</div>
+      <nav class="side-nav">
+        <a href="{{ url_for('settings') }}" class="nav-link {% if request.endpoint == 'settings' %}active{% endif %}">{{ icon('settings') }}<span>Settings</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="support-card">
+          <div class="support-orb">{{ icon('shield', 19) }}</div>
+          <strong>Secure workspace</strong>
+          <p>Student records and fee activity are stored in your college database.</p>
+          <span><i></i> SYSTEM PROTECTED</span>
+        </div>
+        <div class="profile-row">
+          <div class="avatar avatar-admin">{{ current_user.username[:1].upper() }}</div>
+          <div class="profile-meta"><strong>{{ current_user.username }}</strong><small>Administrator</small></div>
+          <form action="{{ url_for('logout') }}" method="post" class="logout-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="icon-button logout-button" title="Sign out" aria-label="Sign out">{{ icon('logout', 17) }}</button>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="menuToggle" aria-label="Open navigation">{{ icon('menu', 20) }}</button>
+          <div class="breadcrumb"><span>College workspace</span>{{ icon('chevron', 13) }}<strong>{% block breadcrumb %}Overview{% endblock %}</strong></div>
+        </div>
+        <div class="topbar-right">
+          <div class="academic-pill">{{ icon('calendar', 15) }} <span>Academic year</span><b>{{ request.args.get('year', current_year) }}</b></div>
+          <div class="topbar-date"><span class="live-dot"></span>{{ today.strftime('%d %b %Y') }}</div>
+          <div class="avatar avatar-top">{{ current_user.username[:1].upper() }}</div>
+        </div>
+      </header>
+      <section class="page-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash flash-{{ category }}"><span>{{ message }}</span><button type="button" class="flash-close" aria-label="Dismiss">×</button></div>{% endfor %}</div>{% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </section>
+      <footer class="app-footer"><span>© {{ today.year }} Bherulal Patidar Govt. P. G. College, Mhow</span><span>Fee administration workspace <b>·</b> Secure access</span></footer>
+    </main>
+  </div>
+  {% else %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="auth-flashes">{% for category, message in messages %}<div class="flash flash-{{ category }}"><span>{{ message }}</span><button type="button" class="flash-close">×</button></div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    <main class="auth-main">{% block auth_content %}{% endblock %}</main>
+  {% endif %}
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

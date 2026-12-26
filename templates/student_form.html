@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ 'Edit student' if student else 'Add student' }}{% endblock %}
+{% block breadcrumb %}{{ 'Edit student' if student else 'Add student' }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> STUDENT DIRECTORY</div><h1>{{ 'Update student profile' if student else 'Add a student' }}</h1><p>{{ 'Update the student’s personal information. Existing academic fee history will remain unchanged.' if student else 'Create a student identity and their first academic-year enrolment.' }}</p></div></div>
+<form method="post" class="form-layout">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <section class="panel form-panel"><div class="form-section-heading"><div class="form-section-icon">{{ icon('users', 18) }}</div><div><h2>Student information</h2><p>Basic details used to identify the student across fee records.</p></div></div>
+    <div class="form-grid">
+      <div class="form-field"><label for="admission_no">Admission number <em>*</em></label><input id="admission_no" name="admission_no" placeholder="e.g. BPGC-2026-001" value="{{ student.admission_no if student else request.form.get('admission_no','') }}" {% if student %}disabled{% else %}required{% endif %}><small>Must be unique for every student.</small></div>
+      <div class="form-field"><label for="full_name">Student full name <em>*</em></label><input id="full_name" name="full_name" placeholder="Enter student’s full name" value="{{ student.full_name if student else request.form.get('full_name','') }}" required></div>
+      <div class="form-field"><label for="father_name">Father’s / guardian’s name</label><input id="father_name" name="father_name" placeholder="Enter parent or guardian name" value="{{ student.father_name if student else request.form.get('father_name','') }}"></div>
+      <div class="form-field"><label for="gender">Gender <em>*</em></label><select id="gender" name="gender" required><option value="">Select gender</option>{% for g in ['Boy','Girl','Other'] %}<option value="{{ g }}" {% if (student and student.gender == g) or (not student and request.form.get('gender') == g) %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></div>
+      <div class="form-field"><label for="mobile">Mobile number</label><input id="mobile" name="mobile" type="tel" inputmode="tel" placeholder="10-digit mobile number" value="{{ student.mobile if student else request.form.get('mobile','') }}"></div>
+      <div class="form-field"><label for="email">Email address</label><input id="email" name="email" type="email" placeholder="student@example.com" value="{{ student.email if student else request.form.get('email','') }}"></div>
+    </div>
+  </section>
+  {% if not student %}<section class="panel form-panel"><div class="form-section-heading"><div class="form-section-icon form-icon-violet">{{ icon('book', 18) }}</div><div><h2>First enrolment & fee</h2><p>The fee structure for this class and gender will be applied automatically when configured.</p></div></div>
+    <div class="form-grid form-grid-three"><div class="form-field"><label for="academic_year">Academic year <em>*</em></label><input id="academic_year" name="academic_year" value="{{ year }}" required placeholder="2026-27"></div><div class="form-field"><label for="class_name">Class / course <em>*</em></label><input id="class_name" name="class_name" value="{{ request.form.get('class_name','') }}" required placeholder="e.g. B.A. First Year"></div><div class="form-field"><label for="total_fee">Total fee (₹)</label><input id="total_fee" name="total_fee" type="number" min="0" step="0.01" value="{{ request.form.get('total_fee','0') }}"><small>Used only when no class fee rate is configured.</small></div></div>
+  </section>{% endif %}
+  <div class="form-actions"><a class="btn btn-ghost" href="{{ url_for('students') }}">Cancel</a><button class="btn btn-primary" type="submit">{{ icon('check', 16) }} {{ 'Save changes' if student else 'Create student record' }}</button></div>
+</form>
+{% endblock %}

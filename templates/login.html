@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Administrator sign in{% endblock %}
+{% block auth_content %}
+<div class="login-layout">
+  <section class="login-story">
+    <a class="brand-lockup login-brand" href="{{ url_for('login') }}">
+      <div class="brand-mark"><span>B</span><i></i></div>
+      <div class="brand-copy"><strong>BPGC <span>FEE</span></strong><small>COLLEGE ADMINISTRATION</small></div>
+    </a>
+    <div class="story-content">
+      <div class="eyebrow"><span class="eyebrow-line"></span> DIGITAL CAMPUS FINANCE</div>
+      <h1>Every fee.<br><em>One clear view.</em></h1>
+      <p>A dedicated fee-management workspace for Bherulal Patidar Government P. G. College, Mhow.</p>
+      <div class="story-points">
+        <div>{{ icon('users', 18) }} <span>Student records, organised by class</span></div>
+        <div>{{ icon('wallet', 18) }} <span>Gender-wise fee setup in one update</span></div>
+        <div>{{ icon('receipt', 18) }} <span>Payment history and printable receipts</span></div>
+      </div>
+    </div>
+    <div class="story-foot"><span>BUILT FOR CLEARER CAMPUS OPERATIONS</span><span>01 / 03</span></div>
+    <div class="story-graphic"><div class="graphic-ring ring-a"></div><div class="graphic-ring ring-b"></div><div class="graphic-core">B<span>PGC</span></div><div class="graphic-node node-a"></div><div class="graphic-node node-b"></div><div class="graphic-node node-c"></div></div>
+  </section>
+  <section class="login-panel-wrap">
+    <div class="login-panel">
+      <div class="login-kicker">ADMINISTRATOR ACCESS <span class="secure-label">{{ icon('shield', 13) }} SECURE</span></div>
+      <h2>Welcome back</h2>
+      <p class="login-muted">Sign in to manage student fee records and college collections.</p>
+      <form method="post" class="login-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">Username</label>
+        <div class="input-icon-wrap"><span class="field-icon">{{ icon('users', 17) }}</span><input id="username" name="username" type="text" autocomplete="username" placeholder="Enter your username" required autofocus></div>
+        <div class="field-label-row"><label for="password">Password</label><span>Protected sign-in</span></div>
+        <div class="input-icon-wrap"><span class="field-icon">{{ icon('shield', 17) }}</span><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" class="password-toggle" data-toggle-password="password">Show</button></div>
+        <label class="remember-check"><input type="checkbox" name="remember"><span>Keep me signed in</span></label>
+        <button class="btn btn-primary btn-wide" type="submit"><span>Sign in to dashboard</span>{{ icon('arrow', 17) }}</button>
+      </form>
+      <div class="login-divider"><span></span><small>COLLEGE FINANCE PORTAL</small><span></span></div>
+      <div class="login-security-note">{{ icon('shield', 17) }} <span>Your session is protected. Please sign out when using a shared computer.</span></div>
+    </div>
+    <div class="login-bottom">© {{ today.year }} Bherulal Patidar Govt. P. G. College, Mhow</div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Overview{% endblock %}
+{% block breadcrumb %}Overview{% endblock %}
+{% block content %}
+<div class="page-heading heading-with-actions">
+  <div><div class="eyebrow"><span class="eyebrow-line"></span> COLLEGE FINANCE OVERVIEW</div><h1>Good day, {{ current_user.username|title }} <span class="wave">✦</span></h1><p>Here’s the latest picture of student fees, collections and outstanding dues.</p></div>
+  <div class="heading-actions">
+    <form class="year-select-form" method="get"><label for="dashYear">Academic year</label><select name="year" id="dashYear" onchange="this.form.submit()"><option value="{{ current_year }}" {% if year == current_year %}selected{% endif %}>{{ current_year }}</option>{% for y in range(today.year-2, today.year+2) %}{% set value = '%d-%02d'|format(y, (y+1) % 100) %}<option value="{{ value }}" {% if year == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></form>
+    <a class="btn btn-primary" href="{{ url_for('student_new') }}">{{ icon('plus', 17) }} Add student</a>
+  </div>
+</div>
+<div class="welcome-strip"><div class="welcome-icon">{{ icon('shield', 20) }}</div><div><strong>Fee operations, in sync.</strong><span>Class-wise rates flow into each student’s profile, while every payment stays in their academic history.</span></div><a href="{{ url_for('fees', year=year) }}">Manage fee structure {{ icon('arrow', 15) }}</a></div>
+
+<div class="stats-grid">
+  <article class="stat-card stat-primary"><div class="stat-top"><span class="stat-label">TOTAL ENROLLED</span><span class="stat-icon">{{ icon('users', 18) }}</span></div><div class="stat-value">{{ total_students }}</div><div class="stat-foot"><span class="stat-foot-dot"></span> Students in {{ year }}</div><div class="stat-spark spark-a"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-label">TOTAL FEE DEMAND</span><span class="stat-icon stat-icon-violet">{{ icon('wallet', 18) }}</span></div><div class="stat-value stat-currency">{{ total_fee|inr }}</div><div class="stat-foot"><span class="mini-dot violet"></span> Fee assigned to enrolled students</div><div class="stat-watermark">₹</div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-label">TOTAL COLLECTED</span><span class="stat-icon stat-icon-green">{{ icon('trend', 18) }}</span></div><div class="stat-value stat-currency">{{ total_paid|inr }}</div><div class="stat-foot"><span class="mini-dot green"></span> {{ '%.1f'|format(collection_rate) }}% of total fee demand</div><div class="stat-progress"><span style="width: {{ [collection_rate, 100]|min }}%"></span></div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-label">OUTSTANDING DUES</span><span class="stat-icon stat-icon-orange">{{ icon('clock', 18) }}</span></div><div class="stat-value stat-currency">{{ total_due|inr }}</div><div class="stat-foot"><span class="mini-dot orange"></span> {{ due_count }} students with a balance</div><div class="stat-watermark watermark-orange">!</div></article>
+</div>
+
+<div class="dashboard-grid dashboard-grid-main">
+  <section class="panel collection-panel">
+    <div class="panel-header"><div><div class="panel-kicker">COLLECTION TREND</div><h2>Payment activity</h2><p>Monthly collections across the college</p></div><div class="chart-legend"><span></span> Fee collected</div></div>
+    <div class="chart-summary"><strong>{{ total_paid|inr }}</strong><small>Collected in {{ year }}</small></div>
+    <div class="chart-wrap"><div class="chart-y-labels"><span>High</span><span>Mid</span><span>Low</span></div><div id="collectionChart" class="collection-chart" data-points='{{ months|tojson }}'><svg class="chart-svg" viewBox="0 0 700 210" preserveAspectRatio="none" aria-label="Monthly fee collection chart"></svg><div class="chart-x-labels">{% for month in months %}<span>{{ month.label }}</span>{% endfor %}</div></div></div>
+    <div class="chart-footnote"><span class="chart-foot-icon">{{ icon('calendar', 15) }}</span> Last six months · All recorded fee transactions</div>
+  </section>
+  <section class="panel collection-breakdown">
+    <div class="panel-header"><div><div class="panel-kicker">COLLECTION SNAPSHOT</div><h2>Payment status</h2><p>Student fee completion</p></div><span class="panel-more-dot">•••</span></div>
+    <div class="donut-wrap"><div class="donut" style="--progress: {{ [collection_rate,100]|min }}%"><div class="donut-center"><strong>{{ '%.0f'|format(collection_rate) }}<small>%</small></strong><span>Collected</span></div></div></div>
+    <div class="status-legend"><div><span class="legend-dot paid-dot"></span><span>Fully paid</span><strong>{{ paid_count }}</strong></div><div><span class="legend-dot due-dot"></span><span>Pending dues</span><strong>{{ due_count }}</strong></div></div>
+    <div class="breakdown-footer"><span>Total students</span><strong>{{ total_students }}</strong></div>
+  </section>
+</div>
+
+<div class="dashboard-grid dashboard-grid-lower">
+  <section class="panel class-panel">
+    <div class="panel-header"><div><div class="panel-kicker">CLASS-WISE PERFORMANCE</div><h2>Collections by class</h2><p>See how each class is progressing</p></div><a class="text-link" href="{{ url_for('dues', year=year) }}">View dues {{ icon('arrow', 14) }}</a></div>
+    {% if class_rows %}<div class="class-table-wrap"><table class="data-table compact-table"><thead><tr><th>CLASS / COURSE</th><th>STUDENTS</th><th>COLLECTED</th><th>OUTSTANDING</th><th>PROGRESS</th></tr></thead><tbody>
+      {% for class_name, row in class_rows %}{% set pct = (row.paid / row.fee * 100) if row.fee else 0 %}<tr><td><strong class="class-name">{{ class_name }}</strong></td><td>{{ row.count }}</td><td class="amount-green">{{ row.paid|inr }}</td><td class="amount-orange">{{ row.due|inr }}</td><td><div class="tiny-progress"><span style="width: {{ [pct,100]|min }}%"></span></div><small class="progress-value">{{ '%.0f'|format(pct) }}%</small></td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty-state"><div class="empty-icon">{{ icon('book', 22) }}</div><strong>No class data yet</strong><p>Add student records or import a class list to begin tracking collections.</p><a class="btn btn-secondary btn-small" href="{{ url_for('students') }}">Open student list</a></div>{% endif %}
+  </section>
+  <section class="panel due-panel">
+    <div class="panel-header"><div><div class="panel-kicker">ACTION REQUIRED</div><h2>Students with dues</h2><p>Highest outstanding balances</p></div><a class="text-link" href="{{ url_for('dues', year=year) }}">All dues {{ icon('arrow', 14) }}</a></div>
+    {% if due_students %}<div class="mini-student-list">{% for e in due_students %}<a href="{{ url_for('student_detail', student_id=e.student.id) }}" class="mini-student-row"><div class="avatar avatar-student color-{{ loop.index0 % 5 }}">{{ e.student.full_name[:1].upper() }}</div><div class="mini-student-meta"><strong>{{ e.student.full_name }}</strong><small>{{ e.student.admission_no }} <i>·</i> {{ e.class_name }}</small></div><div class="mini-student-due"><strong>{{ e.due_amount|inr }}</strong><small>Due</small></div></a>{% endfor %}</div>{% else %}<div class="empty-state empty-small"><div class="empty-icon success-empty">{{ icon('check', 22) }}</div><strong>All clear</strong><p>No outstanding student fees for this academic year.</p></div>{% endif %}
+  </section>
+</div>
+
+<section class="panel recent-panel">
+  <div class="panel-header"><div><div class="panel-kicker">LATEST TRANSACTIONS</div><h2>Recent payments</h2><p>Latest fee activity recorded by the college</p></div><a class="btn btn-secondary btn-small" href="{{ url_for('payments') }}">All transactions {{ icon('arrow', 14) }}</a></div>
+  {% if recent_payments %}<div class="table-scroll"><table class="data-table"><thead><tr><th>RECEIPT</th><th>STUDENT</th><th>CLASS / YEAR</th><th>PAYMENT DATE</th><th>MODE</th><th class="align-right">AMOUNT</th><th></th></tr></thead><tbody>{% for p in recent_payments %}<tr><td><span class="receipt-code">{{ p.receipt_no }}</span></td><td><a class="student-table-link" href="{{ url_for('student_detail', student_id=p.student.id) }}">{{ p.student.full_name }}<small>{{ p.student.admission_no }}</small></a></td><td>{{ p.enrollment.class_name }}<small class="sub-cell">{{ p.enrollment.academic_year }}</small></td><td>{{ p.paid_on.strftime('%d %b %Y') }}</td><td><span class="mode-chip">{{ p.payment_mode }}</span></td><td class="align-right amount-green">{{ p.amount|inr }}</td><td><a class="row-action" href="{{ url_for('receipt', payment_id=p.id) }}" title="View receipt">{{ icon('chevron', 16) }}</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state empty-small"><div class="empty-icon">{{ icon('receipt', 22) }}</div><strong>No payments recorded yet</strong><p>Once a payment is added, its receipt will appear here.</p></div>{% endif %}
+</section>
+{% endblock %}

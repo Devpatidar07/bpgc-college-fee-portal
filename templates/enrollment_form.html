@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Add academic year{% endblock %}
+{% block breadcrumb %}Student history{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> STUDENT LIFECYCLE</div><h1>Add academic enrolment</h1><p>Append a new academic year without changing any previous fee or payment records.</p></div></div>
+<form method="post" class="form-layout narrow-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <section class="panel form-panel"><div class="student-context"><div class="avatar avatar-large color-2">{{ student.full_name[:1].upper() }}</div><div><strong>{{ student.full_name }}</strong><small>{{ student.admission_no }} · {{ student.gender }}</small></div></div>
+    <div class="form-grid"><div class="form-field"><label for="academic_year">Academic year <em>*</em></label><input id="academic_year" name="academic_year" value="{{ year }}" placeholder="2027-28" required></div><div class="form-field"><label for="class_name">Class / course <em>*</em></label><input id="class_name" name="class_name" placeholder="e.g. B.A. Second Year" required></div><div class="form-field"><label for="total_fee">Total fee (₹)</label><input id="total_fee" name="total_fee" type="number" min="0" step="0.01" value="0"><small>Automatically taken from the matching fee structure, if present.</small></div></div>
+  </section><div class="form-actions"><a class="btn btn-ghost" href="{{ url_for('student_detail', student_id=student.id) }}">Cancel</a><button class="btn btn-primary" type="submit">{{ icon('plus', 16) }} Add enrolment</button></div>
+</form>
+{% endblock %}
